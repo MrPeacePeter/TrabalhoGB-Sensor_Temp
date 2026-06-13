@@ -1,0 +1,15 @@
+menu "Custom Wi-Fi Configuration"
+
+    config WIFI_SSID
+        string "Wi-Fi SSID"
+        default "Sua_Rede_Aqui"
+        help
+            Insira o nome (SSID) da rede Wi-Fi à qual o ESP32 deve se conectar.
+
+    config WIFI_PASSWORD
+        string "Wi-Fi Password"
+        default "Sua_Senha_Aqui"
+        help
+            Insira a senha da rede Wi-Fi.
+
+endmenu

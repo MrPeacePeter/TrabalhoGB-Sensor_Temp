@@ -1,0 +1,9 @@
+menu "Configuracao do MQTT"
+
+    config MQTT_BROKER_URL
+        string "URL do Broker MQTT"
+        default "mqtt://broker.hivemq.com"
+        help
+            Endereço do servidor MQTT (Ex: mqtt://broker.hivemq.com ou mqtt://192.168.1.50)
+
+endmenu

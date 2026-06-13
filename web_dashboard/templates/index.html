@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 800px;
+            text-align: center;
+        }
+        .traffic-light {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .light {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #333;
+            border: 4px solid #555;
+            transition: background-color 0.3s;
+        }
+        .light.red.active { background-color: #ff4d4d; box-shadow: 0 0 20px #ff4d4d; }
+        .light.green.active { background-color: #4dff4d; box-shadow: 0 0 20px #4dff4d; }
+        
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Temperature Monitoring</h1>
+        
+        <div class="traffic-light">
+            <div id="red-light" class="light red"></div>
+            <div id="green-light" class="light green"></div>
+        </div>
+
+        <canvas id="tempChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('tempChart').getContext('2d');
+        let chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: [],
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time (s)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                            stepSize: 10
+                        },
+                        title: { display: true, text: 'Temperature (°C)' }
+                    }
+                }
+            }
+        });
+
+        function updateDashboard() {
+            fetch('/data')
+                .then(response => response.json())
+                .then(data => {
+                    const labels = data.map(item => item.time);
+                    const temps = data.map(item => item.temperature);
+                    
+                    chart.data.labels = labels;
+                    chart.data.datasets[0].data = temps;
+                    chart.update('none'); // Update without animation for smoother real-time
+
+                    const redLight = document.getElementById('red-light');
+                    const greenLight = document.getElementById('green-light');
+
+                    if (temps.length > 0) {
+                        const lastTemp = temps[temps.length - 1];
+                        if (lastTemp >= 80) {
+                            greenLight.classList.add('active');
+                            redLight.classList.remove('active');
+                        } else {
+                            redLight.classList.add('active');
+                            greenLight.classList.remove('active');
+                        }
+                    } else {
+                        // No data - reset lights or keep red if heating expected
+                        redLight.classList.remove('active');
+                        greenLight.classList.remove('active');
+                    }
+                });
+        }
+
+        setInterval(updateDashboard, 1000);
+    </script>
+</body>
+</html>
