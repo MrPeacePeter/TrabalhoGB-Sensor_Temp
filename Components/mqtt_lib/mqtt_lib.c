@@ -37,11 +37,6 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         case MQTT_EVENT_CONNECTED:
             ESP_LOGI(TAG, "Conectado ao Broker MQTT com sucesso!");
             mqtt_connected = true;
-
-            // Se você NÃO quiser receber suas próprias mensagens, mude esse tópico para 
-            // um de comandos, ex: "Unisinos/Micro/Recebe"
-            msg_id = esp_mqtt_client_subscribe(client, MQTT_TOPIC, 0);
-            ESP_LOGI(TAG, "Solicitação de inscrição enviada para o tópico %s", MQTT_TOPIC);
             break;
 
         case MQTT_EVENT_DISCONNECTED:
